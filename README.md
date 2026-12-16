@@ -1,1 +1,1 @@
-# Project-Zomboid---Workshop-Downloader-Anontrenks-
+# Project-Zomboid | Workshop-Downloader | Anontrenks
