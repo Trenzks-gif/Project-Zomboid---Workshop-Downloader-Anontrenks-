@@ -114,6 +114,9 @@ pzwd/           the app (engine, Steam API, SteamCMD handling, UI)
 tests/          automated tests and a fake SteamCMD
 packaging/      build scripts for the exe
 ```
+## License
+
+Released under the MIT License. The app downloads SteamCMD from Valve at runtime and does not include it. PySide6 (Qt for Python) is used under the LGPL.
 
 ## Credits
 
