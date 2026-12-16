@@ -117,4 +117,4 @@ packaging/      build scripts for the exe
 
 ## Credits
 
-Built on top of [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) by Valve and [PySide6](https://doc.qt.io/qtforpython/) (Qt for Python). Thanks to the Project Zomboid modding community for making the mods this app is for.
+Built on top of [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) by Valve and [PySide6](https://doc.qt.io/qtforpython/) (Qt for Python) and written with the help of Claude (Anthropic) as an AI coding assistant. I tested and published it, and I'm responsible for the project.. Thanks to the Project Zomboid modding community for making the mods this app is for.
