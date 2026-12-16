@@ -1,9 +1,5 @@
 # Project-Zomboid | Workshop-Downloader | Anontrenks
 
----
-
-## USE IT AT YOUR OWN RISK
-
 Want Project Zomboid Workshop mods without launching Steam or even owning the game on that storefront and you only have the gog version? This is a small desktop app that does the boring part for you. Paste a mod link (or a whole collection), press a button, and it downloads the mods with SteamCMD. No command line needed.
 
 I built it because downloading Workshop mods by hand through SteamCMD is a pain, especially for collections. It's an early version, so if something breaks, please open an issue and tell me what happened.
