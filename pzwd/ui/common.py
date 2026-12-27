@@ -27,6 +27,11 @@ QSS = """
 QMainWindow, QWidget#root { background: #14171f; }
 QWidget { color: #e6e9f0; }
 QDialog, QMessageBox { background: #14171f; }
+QListWidget, QListView { background: #171b27; color: #e6e9f0; border: 1px solid #262d42; border-radius: 8px; outline: 0; }
+QListWidget::item { padding: 8px 10px; border-radius: 6px; }
+QListWidget::item:selected { background: #263556; color: #ffffff; }
+QListWidget::item:hover:!selected { background: #1f2638; }
+QTableCornerButton::section { background: #1b2030; border: none; }
 QMessageBox QLabel, QDialog QLabel { color: #e6e9f0; background: transparent; }
 QComboBox QAbstractItemView { background: #0f1218; color: #e6e9f0; border: 1px solid #2a3248; selection-background-color: #263556; selection-color: #ffffff; outline: 0; }
 QMenu { background: #1b2030; color: #e6e9f0; border: 1px solid #2a3248; padding: 4px; }

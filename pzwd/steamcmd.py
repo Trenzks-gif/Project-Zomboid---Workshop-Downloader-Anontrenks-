@@ -186,7 +186,7 @@ def _popen_extra() -> dict:
 
 
 # --------------------------------------------------------------------------- command
-def build_command(exe: Path, settings: Settings, item_id: str) -> list[str]:
+def build_command(exe: Path, settings: Settings, item_id: str, validate: Optional[bool] = None) -> list[str]:
     if not str(item_id).isdigit():
         raise ValueError(f"Invalid Workshop item id: {item_id!r}")
     cmd = [str(exe), "+force_install_dir", str(Path(settings.download_dir).resolve()), "+login"]
@@ -195,7 +195,7 @@ def build_command(exe: Path, settings: Settings, item_id: str) -> list[str]:
     else:
         cmd.append("anonymous")
     cmd += ["+workshop_download_item", str(PZ_APP_ID), str(item_id)]
-    if settings.validate:
+    if settings.validate if validate is None else validate:
         cmd.append("validate")
     cmd.append("+quit")
     return cmd
@@ -298,7 +298,10 @@ def run_workshop_download(
     res = RunResult()
     t0 = time.time()
     Path(settings.download_dir).mkdir(parents=True, exist_ok=True)
-    cmd = build_command(exe, settings, item_id)
+    # If the download folder was deleted, SteamCMD's own records may still say the item is installed.
+    # `validate` makes it check the files on disk and fetch what is missing, so force it in that case.
+    missing = not content_dir(settings.download_dir, item_id).exists()
+    cmd = build_command(exe, settings, item_id, validate=True if missing else None)
     try:
         proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, stdin=subprocess.DEVNULL,
                                 cwd=str(exe.parent), bufsize=0, **_popen_extra())

@@ -11,7 +11,7 @@ from typing import Callable, Optional
 
 from . import errors, steamcmd, verify
 from .config import Settings
-from .library import count_downloaded, install_to_zomboid, is_downloaded
+from .library import count_downloaded, install_to_zomboid, is_downloaded, mod_folder_names
 from .models import (ACTIVE_STATES, FINISHED_STATES, RETRYABLE_STATES, ErrorInfo, Item, Status)
 from .storage import Store
 
@@ -118,7 +118,7 @@ class DownloadManager:
 
     # ------------------------------------------------------------------ queue editing
     def add(self, item_id: str, name: str = "", expected_size: int | None = None,
-            availability: str = "", force: bool = False) -> AddResult:
+            availability: str = "", force: bool = False, install_after: bool = False) -> AddResult:
         item_id = str(item_id).strip()
         if not item_id.isdigit():
             return AddResult.INVALID
@@ -136,6 +136,7 @@ class DownloadManager:
             it.bytes_total = expected_size or it.bytes_total or cached.get("size")
             it.availability = availability or it.availability
             self._reset_for_run(it)
+            it.install_after = install_after
             self._items[item_id] = it
         self._emit_item(it)
         return AddResult.ADDED
@@ -189,9 +190,13 @@ class DownloadManager:
         self.start()
         return True
 
-    def redownload(self, item_id: str, name: str = "") -> None:
-        """Force a fresh `validate` run for an item that is already on disk."""
-        self.add(item_id, name=name, force=True)
+    def redownload(self, item_id: str, name: str = "", install_after: bool = False) -> None:
+        """Force a fresh `validate` run for an item that is already on disk (or whose download was deleted).
+
+        With install_after the finished mod is also copied into the Zomboid mods folder, which is what an
+        update of a mod you already play with needs.
+        """
+        self.add(item_id, name=name, force=True, install_after=install_after)
         self.start()
 
     def cancel(self, item_id: str) -> None:
@@ -338,7 +343,13 @@ class DownloadManager:
                     it.status = Status.COMPLETED
                     it.warnings = vr.problems()
                     it.error = None
-                    if settings.auto_install_zomboid:
+                    # Remember what this download contains so the mod is still recognised (and can be
+                    # updated) after the download folder is deleted.
+                    manifest = verify.read_manifest_entry(settings.download_dir, it.item_id) or {}
+                    ts = manifest.get("timeupdated", "")
+                    self.store.installed.learn(it.item_id, mod_folder_names(vr.path),
+                                               int(ts) if str(ts).isdigit() else None, it.name)
+                    if settings.auto_install_zomboid or it.install_after:
                         self._auto_install(it, settings)
                 break
 

@@ -94,6 +94,70 @@ def find_mod_infos(root: Path, max_depth: int = MAX_DEPTH) -> list[Path]:
     return sorted(found)
 
 
+def verify_local_mods(folders: list[str], key: str) -> VerifyResult:
+    """Check mod folders that sit in <Zomboid>/mods (there is no SteamCMD download to compare with).
+
+    Only things that can be judged from the folder itself: it exists, has files, has a readable
+    mod.info with an id, and is not mostly empty files. Size against Steam cannot be checked here.
+    """
+    r = VerifyResult(item_id=key, path=folders[0] if folders else "")
+    if not folders:
+        r.add("Folder exists", FAIL, "No mod folder was found in the Zomboid mods folder.")
+        return r
+    for f in folders:
+        root = Path(f)
+        label = root.name
+        if not root.is_dir():
+            r.add(f"{label}: folder exists", FAIL, f"Missing: {root}")
+            continue
+        files = zero = 0
+        for dp, _dn, fns in os.walk(root):
+            for fn in fns:
+                files += 1
+                try:
+                    if os.path.getsize(os.path.join(dp, fn)) == 0:
+                        zero += 1
+                except OSError:
+                    pass
+        r.file_count += files
+        r.size += dir_size(root)
+        if files == 0:
+            r.add(f"{label}: not empty", FAIL, "The folder contains no files.")
+            continue
+        infos = find_mod_infos(root)
+        if not infos:
+            r.add(f"{label}: mod.info present", FAIL,
+                  "No mod.info found. Project Zomboid needs it to recognise a mod.")
+            continue
+        broken = [p for p in infos if p.stat().st_size == 0]
+        if broken:
+            r.add(f"{label}: mod.info present", FAIL, f"{len(broken)} mod.info file(s) are empty.")
+            continue
+        metas = [(p, parse_mod_info(p)) for p in infos]
+        for p, meta in metas:
+            r.mods.append(ModInfo(folder=str(p.parent), name=meta.get("name", ""), mod_id=meta.get("id", ""),
+                                  size=dir_size(p.parent)))
+        if any(not m.get("id") for _p, m in metas):
+            r.add(f"{label}: mod.info has an id", WARN, "A mod.info has no 'id=' line, so the game can't enable it by ID.")
+        else:
+            r.add(f"{label}: mod.info present", OK, f"{len(infos)} mod.info found, {files} files")
+        if zero and zero / files > 0.5:
+            r.add(f"{label}: zero-byte files", WARN, f"{zero} of {files} files are empty.")
+    return r
+
+
+def combine(key: str, parts: list[tuple[str, VerifyResult]]) -> VerifyResult:
+    """Merge results from several places (e.g. the download and the Zomboid copy) into one row."""
+    out = VerifyResult(item_id=key, path=parts[0][1].path if parts else "")
+    for label, res in parts:
+        for c in res.checks:
+            out.add(f"{label}: {c.name}", c.level, c.detail)
+        out.size = out.size or res.size
+        out.file_count += res.file_count
+        out.mods.extend(res.mods)
+    return out
+
+
 _ACF_ITEM = re.compile(r'"(\d+)"\s*\{(?P<body>[^{}]*)\}', re.S)
 
 

@@ -12,6 +12,7 @@ from .common import AppContext, StatCard
 from .downloader_page import DownloaderPage
 from .library_page import LibraryPage
 from .logs_page import LogsPage
+from .mod_order_page import ModOrderPage
 from .queue_page import QueuePage
 from .settings_page import SettingsPage
 from .workshop_page import WorkshopPage
@@ -37,7 +38,8 @@ class MainWindow(QMainWindow):
         downloader = DownloaderPage(ctx)
         workshop = WorkshopPage(ctx, downloader, lambda: self.nav.setCurrentRow(0))
         pages = [("Downloader", downloader), ("Steam Workshop", workshop), ("Download Queue", QueuePage(ctx)),
-                 ("Downloaded Mods", LibraryPage(ctx)), ("Logs & Errors", LogsPage(ctx)),
+                 ("Downloaded Mods", LibraryPage(ctx)), ("Mod Order", ModOrderPage(ctx)),
+                 ("Logs & Errors", LogsPage(ctx)),
                  ("Settings", SettingsPage(ctx))]
         self.stack = QStackedWidget()
         for name, page in pages:

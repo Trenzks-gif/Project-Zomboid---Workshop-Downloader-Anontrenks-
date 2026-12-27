@@ -9,6 +9,7 @@ from pathlib import Path
 from typing import Optional
 
 from .config import app_data_dir, atomic_write_text
+from .installed import Registry
 from .models import Item
 
 
@@ -24,6 +25,7 @@ class Store:
         self._lock = threading.Lock()
         self._names: dict = {}
         self._load_names()
+        self.installed = Registry(self.base)      # which Workshop item each Zomboid mod folder came from
 
     # ---- queue
     def save_queue(self, items: list[Item]) -> None:
@@ -55,6 +57,18 @@ class Store:
             if size:
                 cur["size"] = size
             atomic_write_text(self.names_file, json.dumps(self._names))
+
+    # ---- mod order (list of Mod IDs in the user's chosen order)
+    def load_mod_order(self) -> list[str]:
+        try:
+            data = json.loads((self.base / "modorder.json").read_text(encoding="utf-8"))
+            return [str(x) for x in data] if isinstance(data, list) else []
+        except (OSError, ValueError):
+            return []
+
+    def save_mod_order(self, ids: list[str]) -> None:
+        with self._lock:
+            atomic_write_text(self.base / "modorder.json", json.dumps(list(ids)))
 
     # ---- history
     def append_history(self, record: dict) -> None:

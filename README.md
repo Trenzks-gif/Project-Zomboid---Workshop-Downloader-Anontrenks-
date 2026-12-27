@@ -1,6 +1,6 @@
-# Project-Zomboid | Workshop-Downloader | Anontrenks
+# Project Zomboid Workshop Downloader
 
-Want Project Zomboid Workshop mods without launching Steam or even owning the game on that storefront and you only have the gog version? This is a small desktop app that does the boring part for you. Paste a mod link (or a whole collection), press a button, and it downloads the mods with SteamCMD. No command line needed.
+Want Project Zomboid Workshop mods without launching Steam or even owning the game on that machine? This is a small desktop app that does the boring part for you. Paste a mod link (or a whole collection), press a button, and it downloads the mods with SteamCMD. No command line needed.
 
 I built it because downloading Workshop mods by hand through SteamCMD is a pain, especially for collections. It's an early version, so if something breaks, please open an issue and tell me what happened.
 
@@ -17,6 +17,8 @@ I built it because downloading Workshop mods by hand through SteamCMD is a pain,
 - **Tells you why something failed.** You get a plain explanation and a suggested fix, such as "access denied", "item deleted", "network dropped" or "disk full", not just "error".
 - **Doesn't trust "finished" blindly.** After each download it checks that the files really are there, including the mod's `mod.info`, before marking it complete.
 - **Copies mods into your Zomboid folder.** Use the *Install to Zomboid* button, or switch on the option in Settings to do it automatically after every download.
+- **Checks for updates.** See which downloaded mods have a newer version on the Workshop and update them in one click.
+- **Sorts your mod order.** Arrange mods, check their requirements, and write the order into a dedicated server's config.
 - **Remembers your queue** if you close the app halfway through.
 
 ## Just want to use it? (Windows)
@@ -45,6 +47,20 @@ On first use the app will offer to install SteamCMD for you (it downloads it fro
 Go to **Downloaded Mods** and press **Install to Zomboid**. It copies the mod into your `Zomboid/mods` folder and leaves the original download alone. Then switch the mod on in the game's Mods menu. For a dedicated server, add the mod's ID to your server's `Mods=` line and its Workshop ID to `WorkshopItems=`.
 
 If you'd rather not click each time, go to **Settings → Folders** and tick the option to copy finished mods automatically. Check that the *Zomboid user folder* path is right first.
+
+**Mods that are only in your Zomboid folder**
+**Downloaded Mods** also lists every mod found in your Zomboid mods folder, so a mod doesn't vanish from the list when you delete its SteamCMD download. A mod folder doesn't contain its Workshop ID, so the app remembers it while the download still exists (when a download finishes, and whenever you open or refresh that page). Delete downloads after that and the mods stay listed and updatable.
+- **Already deleted some downloads before this feature?** Those mods can't be identified automatically. They show *In Zomboid (not linked)*. Press **Link to Workshop…** on the row and paste the mod's Workshop link once, or download the mod again. If a mod's `mod.info` contains a Steam Workshop link, the app uses that.
+- **Verify** checks whatever exists: the SteamCMD download if it's still there, and the copy in your Zomboid folder. For the Zomboid copy it checks that the folder isn't empty and has a readable `mod.info` with an `id=`. It can't compare sizes against Steam, because that needs the original download.
+- **Updating a mod in your Zomboid folder** downloads the new version and copies it back into the Zomboid folder when it finishes. Files are overwritten, never deleted, so a file the author removed in a newer version stays behind.
+
+**Checking for updates**
+On **Downloaded Mods**, press **Check for updates**. The app asks Steam when each mod was last updated and compares that with the version recorded on your disk. Mods with a newer version say *Update available*. Press **Update all** to re-download them, then check again when they finish. If a mod says *Unknown*, hover over it. It usually means no version was recorded yet, and re-downloading it once fixes that.
+
+**Putting mods in order**
+On the **Mod Order** page, drag your mods into the order you want (top loads first), or use *Move up* and *Move down*. Mods can say which other mods they need, and those must come first. **Auto-sort by requirements** keeps your order but moves needed mods up where required, and the box underneath lists any problems, such as a mod that needs something you haven't downloaded.
+- **Dedicated servers:** *Copy server lines* gives you the `WorkshopItems=` and `Mods=` lines. *Write to server .ini* puts them straight into your server's config file, keeps every other line, and saves a backup copy first. Stop the server before you do this.
+- **The in-game Mods menu (single-player) is not connected yet.** I haven't been able to confirm the file format the game uses for that, and I don't want to guess and damage your saves. See the open issue below.
 
 ## Where things are saved
 
@@ -114,10 +130,13 @@ pzwd/           the app (engine, Steam API, SteamCMD handling, UI)
 tests/          automated tests and a fake SteamCMD
 packaging/      build scripts for the exe
 ```
+
 ## License
 
-Released under the MIT License. The app downloads SteamCMD from Valve at runtime and does not include it. PySide6 (Qt for Python) is used under the LGPL.
+Released under the [MIT License](LICENSE). The app downloads SteamCMD from Valve at runtime and does not include it. PySide6 (Qt for Python) is used under the LGPL.
 
 ## Credits
 
-Built on top of [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) by Valve and [PySide6](https://doc.qt.io/qtforpython/) (Qt for Python) and written with the help of Claude (Anthropic) as an AI coding assistant. I tested and published it, and I'm responsible for the project.. Thanks to the Project Zomboid modding community for making the mods this app is for.
+Written with the help of Claude (Anthropic) as an AI coding assistant. I tested and published it, and I'm responsible for the project.
+
+Built on top of [SteamCMD](https://developer.valvesoftware.com/wiki/SteamCMD) by Valve and [PySide6](https://doc.qt.io/qtforpython/) (Qt for Python). Thanks to the Project Zomboid modding community for making the mods this app is for.

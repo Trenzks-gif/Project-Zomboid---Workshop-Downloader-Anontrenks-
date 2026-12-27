@@ -63,6 +63,7 @@ class Item:
     attempts: int = 0
     error: Optional[ErrorInfo] = None
     output_tail: list = field(default_factory=list)
+    install_after: bool = False             # copy into <Zomboid>/mods when finished (used by updates)
     warnings: list = field(default_factory=list)
     availability: str = ""                  # from Steam API: available / private / ...
 
@@ -80,7 +81,7 @@ class Item:
     def from_dict(d: dict) -> "Item":
         it = Item(item_id=str(d["item_id"]))
         for key in ("name", "progress", "bytes_done", "bytes_total", "speed", "dest",
-                    "added_at", "started_at", "finished_at", "attempts", "availability"):
+                    "added_at", "started_at", "finished_at", "attempts", "availability", "install_after"):
             if key in d:
                 setattr(it, key, d[key])
         try:
